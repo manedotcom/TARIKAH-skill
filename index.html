@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TARIKAH</title>
+<meta name="description" content="TARIKAH is a skill for Claude that solves Islamic inheritance problems step by step.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F6F6D6; --surface:#FCFCEE; --surface-2:#E7E893; --fg:#24181e; --muted:#68493A; --line:#D8D58C;
+  --accent:#854D27; --btn:#DD7230; --btn-fg:#24181e; --accent-soft:#FBEBC0; --badge:#F4C95D; --badge-fg:#24181e;
+  --c1:#24181e; --on1:#F6F6D6; --c2:#854D27; --on2:#FFF6DC; --c3:#DD7230; --on3:#24181e; --c4:#F4C95D; --on4:#24181e;
+  --font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius:12px;
+  --shadow-sm:0 1px 2px rgba(36,24,30,.04),0 4px 12px -6px rgba(36,24,30,.06);
+  --shadow-md:0 2px 4px rgba(36,24,30,.04),0 14px 32px -16px rgba(36,24,30,.12);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#34222a; --surface:#24181e; --surface-2:#3B2A34; --fg:#F6F6D6; --muted:#CFC7A3; --line:#4C3945;
+  --accent:#F4C95D; --btn:#DD7230; --btn-fg:#24181e; --accent-soft:#3A2F25; --badge:#F4C95D; --badge-fg:#24181e;
+  --c1:#E7E893; --on1:#24181e; --c2:#F4C95D; --on2:#24181e; --c3:#DD7230; --on3:#24181e; --c4:#B8794A; --on4:#34222a;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.18),0 4px 12px -6px rgba(0,0,0,.22);
+  --shadow-md:0 2px 6px rgba(0,0,0,.22),0 16px 34px -16px rgba(0,0,0,.38);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#34222a; --surface:#24181e; --surface-2:#3B2A34; --fg:#F6F6D6; --muted:#CFC7A3; --line:#4C3945;
+  --accent:#F4C95D; --btn:#DD7230; --btn-fg:#24181e; --accent-soft:#3A2F25; --badge:#F4C95D; --badge-fg:#24181e;
+  --c1:#E7E893; --on1:#24181e; --c2:#F4C95D; --on2:#24181e; --c3:#DD7230; --on3:#24181e; --c4:#B8794A; --on4:#34222a;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.18),0 4px 12px -6px rgba(0,0,0,.22);
+  --shadow-md:0 2px 6px rgba(0,0,0,.22),0 16px 34px -16px rgba(0,0,0,.38);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+img{max-width:100%}
+[hidden]{display:none!important}
+::selection{background:var(--badge);color:var(--badge-fg)}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--font);
+  font-size:15.5px;
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  padding-block:0;
+  padding-left:max(18px,env(safe-area-inset-left,0px));
+  padding-right:max(18px,env(safe-area-inset-right,0px));
+}
+:root[lang="ar"] body{line-height:1.9}
+:root[lang="ar"] *{letter-spacing:0!important}
+
+h1,h2,h3{text-wrap:balance;line-height:1.22;margin:0;font-weight:600}
+:root[lang="ar"] h1,:root[lang="ar"] h2{line-height:1.38}
+p{margin:0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+.wrap{max-width:1120px;margin-inline:auto}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:4px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.ar-only{display:none}
+:root[lang="ar"] .ar-only{display:inline}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:22px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg)}
+.brand img{width:32px;height:32px;display:block}
+.brand b{font-size:1.18rem;font-weight:700;letter-spacing:.02em;line-height:1}
+.brand span{color:var(--accent);font-size:1.2rem}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}
+nav a{color:var(--muted);text-decoration:none;font-size:.93rem;font-weight:500;padding:4px 0;transition:color .16s ease}
+nav a:hover{color:var(--fg)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.lang button{all:unset;cursor:pointer;padding:4px 13px;border-radius:999px;font-size:.86rem;font-weight:600;color:var(--muted);transition:background-color .16s ease,color .16s ease}
+.lang button:hover:not([aria-pressed="true"]){color:var(--fg)}
+.lang button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg)}
+.lang button:focus-visible{outline:2.5px solid var(--accent);outline-offset:1px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:44px;align-items:center;padding-block:40px 64px}
+.eyebrow{font-size:.86rem;font-weight:500;color:var(--accent);margin-bottom:14px}
+h1{font-size:clamp(2rem,4.3vw,3.1rem);font-weight:700;letter-spacing:-.025em}
+.lead{font-size:1.05rem;color:var(--muted);margin-top:18px;max-width:56ch;line-height:1.72}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 22px;border-radius:var(--radius);
+  font:inherit;font-weight:600;font-size:.95rem;
+  text-decoration:none;cursor:pointer;
+  border:1px solid var(--btn);background:var(--btn);color:var(--btn-fg);
+  box-shadow:0 1px 2px rgba(36,24,30,.08);
+  transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease,border-color .15s ease;
+}
+.btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 16px -6px rgba(36,24,30,.24);
+  background:color-mix(in srgb,var(--btn) 92%,#000);
+  border-color:color-mix(in srgb,var(--btn) 92%,#000);
+}
+.btn:active{transform:translateY(0);box-shadow:0 1px 2px rgba(36,24,30,.08)}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--accent);box-shadow:none}
+.btn.ghost:hover{background:var(--accent-soft);border-color:var(--accent);box-shadow:none}
+.meta{margin-top:15px;font-size:.86rem;color:var(--muted)}
+
+.case-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:24px;
+  min-width:0;
+  box-shadow:var(--shadow-md);
+}
+.case-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.label{font-size:.98rem;font-weight:600;color:var(--fg)}
+.base{font-size:.92rem;font-weight:500;color:var(--muted)}
+.base b{
+  font-variant-numeric:tabular-nums;
+  font-size:1.3rem;
+  font-weight:700;
+  color:var(--fg);
+  margin-inline-start:6px;
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{
+  all:unset;cursor:pointer;
+  padding:6px 14px;border-radius:999px;
+  border:1px solid var(--line);
+  font-size:.87rem;font-weight:500;
+  background:var(--bg);color:var(--fg);
+  transition:border-color .15s ease,background-color .15s ease,color .15s ease;
+}
+.chip:hover:not([aria-selected="true"]){border-color:var(--accent)}
+.chip[aria-selected="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-fg);font-weight:600}
+.chip:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.bar{display:flex;gap:4px;height:66px;margin-top:20px;direction:ltr}
+.seg{
+  flex-basis:0;min-width:0;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums;
+  font-weight:600;
+  font-size:1.15rem;
+  overflow:hidden;
+  transition:flex-grow .6s cubic-bezier(.2,.7,.2,1);
+}
+.legend{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:11px}
+.legend li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:baseline;font-size:.93rem}
+.dot{width:11px;height:11px;border-radius:3px;align-self:center}
+.legend .who{font-weight:600}
+.legend .why{display:block;color:var(--muted);font-size:.84rem;font-weight:400;line-height:1.5;margin-top:1px}
+.legend .val{
+  font-variant-numeric:tabular-nums;
+  font-size:.95rem;
+  font-weight:600;
+  color:var(--fg);
+  white-space:nowrap;
+}
+.note{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:.9rem;line-height:1.65;color:var(--muted)}
+
+/* sections */
+section{padding-block:64px;border-top:1px solid var(--line)}
+.sec-head{max-width:60ch;margin-bottom:32px}
+h2{font-size:clamp(1.6rem,3vw,2.15rem);font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--muted);margin-top:10px;font-size:1.01rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.feat{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px 24px;
+  min-width:0;
+  box-shadow:var(--shadow-sm);
+}
+.feat h3{font-size:1.03rem}
+.feat .term{display:block;font-size:.86rem;color:var(--accent);font-weight:500;margin-top:3px}
+.feat p{margin-top:10px;color:var(--muted);font-size:.93rem;line-height:1.66}
+
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px 36px}
+.trust h3{font-size:1.05rem;position:relative;padding-bottom:11px}
+.trust h3::after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:32px;height:2.5px;border-radius:2px;background:var(--c3)}
+.trust p{margin-top:12px;color:var(--muted);font-size:.95rem;line-height:1.68}
+
+/* sources */
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.src{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px 24px;
+  min-width:0;
+  display:flex;flex-direction:column;gap:10px;
+  box-shadow:var(--shadow-sm);
+}
+.src h3{font-size:1.05rem}
+.src p{color:var(--muted);font-size:.94rem}
+.src a.go{margin-top:auto;padding-top:6px;font-weight:600;font-size:.92rem;align-self:flex-start;text-decoration:none;border-bottom:1.5px solid transparent;transition:border-color .15s ease}
+.src a.go:hover{border-bottom-color:var(--accent)}
+.src.soon{background:transparent;border-style:dashed;box-shadow:none}
+
+/* usage */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tab{
+  all:unset;cursor:pointer;
+  padding:8px 17px;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--surface);
+  font-weight:600;font-size:.92rem;color:var(--muted);
+  transition:border-color .15s ease,color .15s ease,background-color .15s ease;
+}
+.tab:hover:not([aria-selected="true"]){color:var(--fg);border-color:var(--accent)}
+.tab[aria-selected="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}
+.tab:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.use{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:32px;align-items:start}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:18px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:13px;align-items:start}
+ol.steps li::before{
+  content:counter(s);
+  width:28px;height:28px;border-radius:50%;
+  background:var(--badge);color:var(--badge-fg);
+  font-variant-numeric:tabular-nums;font-weight:600;
+  display:grid;place-items:center;font-size:.86rem;margin-top:1px;
+}
+.cmd{display:flex;gap:8px;align-items:center;margin-top:9px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;direction:ltr;min-width:0}
+.cmd code{font-family:var(--mono);font-size:.83rem;overflow-x:auto;white-space:nowrap;flex:1;min-width:0}
+.copy{
+  all:unset;cursor:pointer;
+  font-size:.78rem;font-weight:600;color:var(--accent);
+  padding:4px 10px;border-radius:7px;
+  border:1px solid var(--line);background:var(--surface);flex:none;
+  transition:border-color .15s ease,background-color .15s ease;
+}
+.copy:hover{border-color:var(--accent);background:var(--accent-soft)}
+.copy:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.callout{margin-top:20px;padding:13px 16px;border-radius:var(--radius);background:var(--accent-soft);font-size:.92rem;line-height:1.65}
+.prompts{margin-top:28px}
+.prompts h3{font-size:.98rem;margin-bottom:11px}
+.prompt{
+  display:flex;gap:12px;align-items:flex-start;justify-content:space-between;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:11px 14px;margin-bottom:8px;font-size:.93rem;
+  box-shadow:var(--shadow-sm);
+}
+.prompt span{min-width:0}
+.shot{margin:0;min-width:0}
+.shot a{
+  display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:var(--surface);box-shadow:var(--shadow-md);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.shot a:hover{transform:translateY(-2px)}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{margin-top:11px;font-size:.85rem;color:var(--muted)}
+
+/* versions */
+.versions{display:grid;gap:18px}
+.ver{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:24px 26px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 30px;align-items:start;
+  box-shadow:var(--shadow-sm);
+}
+.ver.latest{border-color:var(--c3);box-shadow:0 0 0 1px var(--c3),var(--shadow-md)}
+.ver h3{font-size:1.2rem;font-weight:700;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ver h3 .vn{font-variant-numeric:tabular-nums;font-size:1rem;font-weight:500;color:var(--muted)}
+.ver .label{font-size:.92rem;color:var(--muted)}
+.badge{font-size:.73rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--badge);color:var(--badge-fg)}
+.badge.old{background:var(--surface-2);color:var(--fg)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:7px;font-size:.86rem;color:var(--muted)}
+.ver ul{margin:12px 0 0;padding-inline-start:20px;font-size:.93rem}
+.ver li{margin-bottom:6px;line-height:1.65}
+.ver li::marker{color:var(--accent)}
+.dlcol{display:grid;gap:8px;justify-items:stretch;min-width:200px}
+.dlcol .btn{justify-content:center}
+.hint{font-size:.8rem;color:var(--muted);max-width:26ch}
+
+/* faq */
+details{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:0 20px;margin-bottom:10px;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .15s ease;
+}
+details[open]{border-color:var(--accent)}
+summary{
+  cursor:pointer;font-weight:600;font-size:.98rem;
+  padding:16px 0;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{
+  content:"+";
+  font-size:1.2rem;font-weight:500;
+  color:var(--c3);line-height:1;flex:none;
+}
+details[open] summary::after{content:"−"}
+details p{padding:0 0 18px;color:var(--muted);font-size:.95rem;line-height:1.7;max-width:72ch}
+
+footer{border-top:1px solid var(--line);padding-block:38px 52px;color:var(--muted);font-size:.88rem}
+footer p+p{margin-top:8px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:30px;padding-block:28px 48px}
+  section{padding-block:48px}
+  .use{grid-template-columns:minmax(0,1fr)}
+  .ver{grid-template-columns:minmax(0,1fr)}
+  .dlcol{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){.seg,.btn,.shot a{transition:none}}
+</style>
+</head><body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top" aria-label="TARIKAH"><img src="logo.svg" alt="" width="32" height="32"><b>TARIKAH</b></a>
+    <nav aria-label="Sections">
+      <a href="#what" data-i18n="nav1"></a>
+      <a href="#sources" data-i18n="nav5"></a>
+      <a href="#use" data-i18n="nav2"></a>
+      <a href="#download" data-i18n="nav3"></a>
+      <a href="#faq" data-i18n="nav4"></a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="ar" aria-pressed="false" lang="ar">عربي</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow"></p>
+        <h1 data-i18n="h1"></h1>
+        <p class="lead" data-i18n="lead"></p>
+        <div class="cta">
+          <a class="btn" id="heroDl" href="#download"></a>
+          <a class="btn ghost" href="#use" data-i18n="ctaUse"></a>
+        </div>
+        <p class="meta" id="heroMeta"></p>
+      </div>
+      <div class="case-card">
+        <div class="case-head">
+          <span class="label" data-i18n="tryCase"></span>
+          <span class="base"><span data-i18n="baseLabel"></span><b id="asl" class="ltr">24</b></span>
+        </div>
+        <div class="chips" role="tablist" id="chips" aria-label="Sample cases"></div>
+        <div class="bar" id="bar" role="img" aria-label=""></div>
+        <ul class="legend" id="legend"></ul>
+        <p class="note" id="note" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <section id="what">
+      <div class="sec-head">
+        <h2 data-i18n="whatH"></h2>
+        <p class="sub" data-i18n="whatSub"></p>
+      </div>
+      <div class="grid" id="features"></div>
+    </section>
+
+    <section id="trust">
+      <div class="sec-head"><h2 data-i18n="trustH"></h2></div>
+      <div class="trust" id="trustGrid"></div>
+    </section>
+
+    <section id="sources">
+      <div class="sec-head">
+        <h2 data-i18n="srcH"></h2>
+        <p class="sub" data-i18n="srcSub"></p>
+      </div>
+      <div class="srcs" id="srcs"></div>
+    </section>
+
+    <section id="use">
+      <div class="sec-head">
+        <h2 data-i18n="useH"></h2>
+        <p class="sub" data-i18n="useSub"></p>
+      </div>
+      <div class="tabs" role="tablist" id="tabs" aria-label="Where to use it"></div>
+      <div class="use">
+        <div>
+          <div id="panel" role="tabpanel"></div>
+          <div class="prompts">
+            <h3 data-i18n="promptsH"></h3>
+            <div id="prompts"></div>
+          </div>
+        </div>
+        <figure class="shot">
+          <a id="shotLink" href="shots/example-en.png" target="_blank" rel="noopener"><img id="shotImg" src="shots/example-en.png" width="751" height="747" alt=""></a>
+          <figcaption id="shotCap"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="sec-head">
+        <h2 data-i18n="dlH"></h2>
+        <p class="sub" data-i18n="dlSub"></p>
+      </div>
+      <div class="versions" id="versions"></div>
+      <p class="callout" data-i18n="oneAtATime"></p>
+    </section>
+
+    <section id="faq">
+      <div class="sec-head"><h2 data-i18n="faqH"></h2></div>
+      <div id="faqList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i18n="foot1"></p>
+    <p data-i18n="foot2"></p>
+    <p data-i18n="foot3"></p>
+  </footer>
+</div>
+
+<script>
+/* ============ EDIT HERE TO ADD A VERSION ============
+   Order does not matter: the page sorts by version number and marks the highest as Latest.
+   Put the file in /skills and add one entry. size = bytes. */
+const VERSIONS = [
+  { v:"2.0", file:"skills/tarikah-v2.0.skill", date:"2026-12-28", size:23129,
+    name:{en:"TARIKAH", ar:"تركة"},
+    changes:{
+      en:[
+        "Renamed to TARIKAH.",
+        "Instructions rewritten in English, with the classical terms kept in Arabic. Answers follow the language you write in.",
+        "A short router decides which reference files a case needs, so answers arrive faster.",
+        "When a question is outside its sources, it says so instead of guessing, and only searches the web if you ask. It also stops adding stories or citations that are not in its references.",
+        "Sibling counting fixed: brothers and sisters who are themselves excluded still reduce the mother's share from a third to a sixth.",
+        "Grandfather with full and paternal sisters now follows the counting method (al-mu'adda). Al-Mushtaraka applies only when a full brother is present. A full sister who is a residuary with a daughter now excludes paternal siblings and ranks as a brother.",
+        "Dhawu al-arham: a surviving spouse no longer blocks them, and the four classes are listed. Positions on the killer, heirs of different faiths and deathbed divorce are now given school by school."
+      ],
+      ar:[
+        "تغيّر الاسم إلى «تركة» (TARIKAH).",
+        "أُعيدت كتابة التعليمات بالإنجليزية مع إبقاء المصطلحات الفقهية بالعربية، وتأتي الإجابة بلغة سؤالك.",
+        "موجّه قصير يحدد الملفات المرجعية التي تحتاجها المسألة، فتصل الإجابة أسرع.",
+        "إذا كان السؤال خارج مصادرها قالت ذلك بدل التخمين، ولا تبحث في الإنترنت إلا إذا طلبتَ ذلك. وتتوقف عن إضافة قصص أو نقولات ليست في مراجعها.",
+        "تصحيح عدّ الإخوة: الإخوة والأخوات المحجوبون أنفسهم ما زالوا ينقصون نصيب الأم من الثلث إلى السدس.",
+        "الجد مع الأخوات الشقيقات والأخوات لأب صار يُحل بطريقة العدّ (المعادّة). والمشركة لا تقع إلا بوجود أخ شقيق ذكر. والأخت الشقيقة التي صارت عصبة مع البنت تحجب الإخوة لأب وتأخذ رتبة الأخ.",
+        "ذوو الأرحام: لم يعد وجود أحد الزوجين مانعًا لهم، وذُكرت الأصناف الأربعة. وصارت أقوال المذاهب في القاتل واختلاف الدين وطلاق الفار مفصّلة مذهبًا مذهبًا."
+      ]
+    }},
+  { v:"1.0", file:"skills/faraid-solver-v1.0.skill", date:"2026-11", size:19489,
+    name:{en:"faraid-solver", ar:"faraid-solver"},
+    changes:{
+      en:[
+        "First release, under the name faraid-solver.",
+        "Arabic instructions: a ten-step pipeline and nine reference files.",
+        "Covers fard, 'asaba, hajb, 'awl, radd, tashih, munasakha, al-gharqa wal-hadma, the grandfather with siblings, al-'Umariyyatan, al-Akdariyya, al-Mushtaraka, the khuntha, the mafqud, the unborn child, and dhawu al-arham."
+      ],
+      ar:[
+        "الإصدار الأول باسم faraid-solver.",
+        "تعليمات بالعربية: مسار من عشر خطوات وتسعة ملفات مرجعية.",
+        "يغطي الفرض والعصبة والحجب والعول والرد والتصحيح والمناسخة والغرقى والهدمى والجد مع الإخوة والعمريتين والأكدرية والمشركة والخنثى والمفقود والحمل وذوي الأرحام."
+      ]
+    },
+    superseded:true }
+];
+
+const SOURCES = [
+  { t:{en:"Matn al-Rahbiyyah", ar:"متن الرحبية"},
+    d:{en:"The classical verse text on the law of inheritance. The skill follows its order and its rules.", ar:"المتن المنظوم في علم الفرائض. تتبع المهارة ترتيبه وأحكامه."},
+    url:"https://ia803202.us.archive.org/4/items/shaydzmi159/Arrahbiyah.pdf"},
+  { t:{en:"Sharh al-Rahbiyyah", ar:"شرح الرحبية"},
+    d:{en:"The commentary that explains the text and its rulings in detail.", ar:"الشرح الذي يفصّل المتن وأحكامه."},
+    url:"https://files.a-alqasim.com/sharh/0503FiqhAlFaraaid/00FiqhAlFaraaidFULL.pdf"},
+  { soon:true, t:{en:"More sources are coming", ar:"مصادر أخرى قريبًا"},
+    d:{en:"Later versions will add more references, so that more questions can be answered from a source.", ar:"ستضيف الإصدارات القادمة مراجع أخرى، ليُجاب عن مسائل أكثر استنادًا إلى مصدر."}}
+];
+
+/* examples at the top of the page: first one is shown first */
+const CASES = [
+  { id:"daughter", asl:24,
+    name:{en:"Wife, daughter, parents", ar:"زوجة وبنت وأبوان"},
+    heirs:[
+      {n:{en:"Wife",ar:"الزوجة"}, s:3, why:{en:"Fixed 1/8: a descendant exists",ar:"فرض الثمن: يوجد فرع وارث"}},
+      {n:{en:"Daughter",ar:"البنت"}, s:12, why:{en:"Fixed 1/2: a lone daughter",ar:"فرض النصف: بنت منفردة"}},
+      {n:{en:"Mother",ar:"الأم"}, s:4, why:{en:"Fixed 1/6: a descendant exists",ar:"فرض السدس: يوجد فرع وارث"}},
+      {n:{en:"Father",ar:"الأب"}, s:5, why:{en:"1/6 fixed, plus the remainder",ar:"السدس فرضًا والباقي تعصيبًا"}}],
+    note:{en:"The father takes his sixth as a fixed share, then the 1 share left over as a residuary, because the only descendant is female.",
+          ar:"يأخذ الأب السدس فرضًا ثم السهم الباقي تعصيبًا، لأن الفرع الوارث الوحيد أنثى."}},
+  { id:"akdariyya", asl:27,
+    name:{en:"Al-Akdariyya", ar:"الأكدرية"},
+    heirs:[
+      {n:{en:"Husband",ar:"الزوج"}, s:9, why:{en:"Fixed 1/2, scaled",ar:"فرض النصف بعد التصحيح"}},
+      {n:{en:"Mother",ar:"الأم"}, s:6, why:{en:"Fixed 1/3, scaled",ar:"فرض الثلث بعد التصحيح"}},
+      {n:{en:"Grandfather",ar:"الجد"}, s:8, why:{en:"Shares with the sister, 2:1",ar:"يقاسم الأخت: للذكر مثل حظ الأنثيين"}},
+      {n:{en:"Full sister",ar:"الأخت الشقيقة"}, s:4, why:{en:"Shares with the grandfather",ar:"تقاسم الجد"}}],
+    note:{en:"The base first rises from 6 to 9 ('awl, a proportional raise). Then the grandfather's and sister's shares are pooled and split 2:1, which corrects the base to 27.",
+          ar:"يعول الأصل من 6 إلى 9، ثم يُجمع نصيب الجد والأخت ويُقسم بينهما 2:1، فيصحّ الأصل من 27."}},
+  { id:"umariyyatan", asl:6,
+    name:{en:"Al-'Umariyyatan", ar:"العمريتان"},
+    heirs:[
+      {n:{en:"Husband",ar:"الزوج"}, s:3, why:{en:"Fixed 1/2: no descendant",ar:"فرض النصف: لا فرع وارث"}},
+      {n:{en:"Mother",ar:"الأم"}, s:1, why:{en:"1/3 of what remains",ar:"ثلث الباقي"}},
+      {n:{en:"Father",ar:"الأب"}, s:2, why:{en:"Residuary: the rest",ar:"تعصيبًا: الباقي"}}],
+    note:{en:"The mother takes a third of what is left after the husband, not a third of the whole estate.",
+          ar:"تأخذ الأم ثلث الباقي بعد فرض الزوج، لا ثلث التركة كلها."}}
+];
+
+const FEATURES = [
+  {term:{en:"Fard · 'Asaba",ar:"فرض · عصبة"}, t:{en:"Fixed shares and residuary heirs",ar:"الفروض والعصبات"},
+   d:{en:"Assigns the six fixed shares, then gives the remainder to the nearest line of kin, males taking double.",ar:"تُسند الفروض الستة، ثم يُعطى الباقي لأقرب جهات العصبة، وللذكر مثل حظ الأنثيين."}},
+  {term:{en:"Hajb",ar:"حجب"}, t:{en:"Exclusion",ar:"الحجب"},
+   d:{en:"Applies total and partial exclusion until the result stops changing, since some exclusions depend on others.",ar:"يطبّق حجب الحرمان والنقصان حتى يستقر الحكم، فبعض الحجب يعتمد على غيره."}},
+  {term:{en:"'Awl · Radd",ar:"عول · رد"}, t:{en:"Too many or too few shares",ar:"العول والرد"},
+   d:{en:"Raises the base when shares exceed the estate. Returns a surplus to the heirs, but never to a spouse.",ar:"يرفع الأصل إذا زادت الفروض على التركة، ويردّ الفائض على أصحاب الفروض ولا يردّ على أحد الزوجين."}},
+  {term:{en:"Tashih al-mas'ala",ar:"تصحيح المسألة"}, t:{en:"Correcting the base",ar:"تصحيح المسألة"},
+   d:{en:"When a share will not divide over the heads, it scales the whole table using the four ratios.",ar:"إذا لم ينقسم النصيب على الرؤوس صحّح الجدول كله بالنسب الأربع."}},
+  {term:{en:"Al-jadd ma'a al-ikhwa",ar:"الجد مع الإخوة"}, t:{en:"Grandfather with siblings",ar:"الجد مع الإخوة"},
+   d:{en:"Best-of-three, al-mu'adda, and the cases where two kinds of sisters change the result.",ar:"الأحظّ من ثلاث، والمعادّة، والحالات التي تغيّر فيها أخوات الصنفين النتيجة."}},
+  {term:{en:"Al-'Umariyyatan · Al-Akdariyya · Al-Mushtaraka",ar:"العمريتان · الأكدرية · المشركة"}, t:{en:"Named special cases",ar:"المسائل المسمّاة"},
+   d:{en:"Recognised and solved by their own rules, with both opinions shown where scholars differ.",ar:"تُعرف وتُحل بقواعدها الخاصة، ويُذكر القولان حيث اختلف العلماء."}},
+  {term:{en:"Munasakha · Al-gharqa wal-hadma",ar:"مناسخة · الغرقى والهدمى"}, t:{en:"Successive and simultaneous deaths",ar:"المناسخة والغرقى والهدمى"},
+   d:{en:"One combined estate when the order is known. Separate estates, never merged, when it is not.",ar:"جامعة واحدة إذا عُرف ترتيب الوفاة، وتركات منفصلة لا تُدمج إذا جُهل."}},
+  {term:{en:"Al-khuntha · Al-mafqud · Al-haml",ar:"الخنثى · المفقود · الحمل"}, t:{en:"Uncertain heirs",ar:"الوارث المشكوك فيه"},
+   d:{en:"Uses certainty and the lesser share, and holds the difference back until things become clear.",ar:"تُبنى على اليقين والأقل، ويُوقف الفرق حتى يتبيّن الحال."}},
+  {term:{en:"Dhawu al-arham",ar:"ذوو الأرحام"}, t:{en:"Distant kin",ar:"ذوو الأرحام"},
+   d:{en:"Stands each relative in the place of the nearest heir who would have inherited (tanzil).",ar:"يُنزَّل كل قريب منزلة أقرب وارث كان سيرث (التنزيل)."}}
+];
+
+const TRUST = [
+  {t:{en:"It shows its work",ar:"تعرض خطواتها"},
+   d:{en:"Every answer gives the ruling for each heir with its reason, the base, a table of shares, and a check that the shares add up to the base.",ar:"تذكر في كل جواب حكم كل وارث وسببه، وأصل المسألة، وجدول الأسهم، وتتحقق من أن المجموع يساوي الأصل."}},
+  {t:{en:"It says where scholars differ",ar:"تبيّن مواضع الخلاف"},
+   d:{en:"On disputed points it names the position it applied, and follows a school consistently if you ask for one.",ar:"في المسائل الخلافية تسمّي القول الذي طبّقته، وتلتزم بمذهب واحد إن طلبتَه."}},
+  {t:{en:"It stays inside its sources",ar:"تلتزم بمصادرها"},
+   d:{en:"It works from the texts listed below. If something falls outside them, it says so. It does not guess, and it does not search the web unless you ask.",ar:"تعمل من النصوص المذكورة أدناه. فإن خرج السؤال عنها قالت ذلك، ولا تخمّن، ولا تبحث في الإنترنت إلا إذا طلبتَ."}},
+  {t:{en:"It reads only what it needs",ar:"تقرأ ما تحتاجه فقط"},
+   d:{en:"A routing table sends each case to one or two reference files, so a plain case is not slowed down by rules it will never use.",ar:"جدول توجيه يرسل كل مسألة إلى ملف مرجعي أو ملفين، فلا تتأخر المسألة العادية بقواعد لا تحتاجها."}}
+];
+
+const USE = {
+  claude:{
+    tab:{en:"Claude app",ar:"تطبيق Claude"},
+    steps:{
+      en:[{t:"Download the latest .skill file from the section below."},
+          {t:"In Claude, open Settings and find Plugins. Upload the file there."},
+          {t:"Switch TARIKAH on."},
+          {t:"Start a new chat and describe the case. Claude picks up TARIKAH on its own when the question is about inheritance."}],
+      ar:[{t:"نزّل أحدث ملف skill من قسم التنزيل أدناه."},
+          {t:"في Claude افتح الإعدادات وابحث عن قسم الإضافات (Plugins)، ثم ارفع الملف هناك."},
+          {t:"فعّل «تركة»."},
+          {t:"ابدأ محادثة جديدة واكتب المسألة. يستخدم Claude «تركة» تلقائيًا حين يكون السؤال عن المواريث."}]},
+    note:{en:"Menu names change between versions, and what you can add depends on your plan. If you cannot find Plugins, check Claude's help pages.",
+          ar:"تتغير أسماء القوائم بين الإصدارات، وما يمكنك إضافته يتوقف على خطتك. إن لم تجد قسم Plugins فراجع صفحات المساعدة في Claude."}},
+  code:{
+    tab:{en:"Claude Code",ar:"Claude Code"},
+    steps:{
+      en:[{t:"Download the latest .skill file."},
+          {t:"Unpack it into your personal skills folder:", cmd:"unzip tarikah-v2.0.skill -d ~/.claude/skills/"},
+          {t:"Or unpack it into one project only:", cmd:"unzip tarikah-v2.0.skill -d .claude/skills/"},
+          {t:"Start Claude Code and describe the case. Mention TARIKAH by name if it does not pick the skill up."}],
+      ar:[{t:"نزّل أحدث ملف skill."},
+          {t:"فُكّ ضغطه في مجلد المهارات الشخصي:", cmd:"unzip tarikah-v2.0.skill -d ~/.claude/skills/"},
+          {t:"أو في مشروع واحد فقط:", cmd:"unzip tarikah-v2.0.skill -d .claude/skills/"},
+          {t:"شغّل Claude Code واكتب المسألة. اذكر «تركة» بالاسم إن لم يستخدمها تلقائيًا."}]},
+    note:{en:"A .skill file is a zip archive containing a tarikah folder with SKILL.md and a references folder.",
+          ar:"ملف skill أرشيف مضغوط فيه مجلد tarikah يحوي SKILL.md ومجلد references."}},
+  other:{
+    tab:{en:"Other AI tools",ar:"أدوات ذكاء اصطناعي أخرى"},
+    steps:{
+      en:[{t:"TARIKAH is built for Claude, so other assistants will not load the file directly."},
+          {t:"Unzip the file and paste the contents of SKILL.md into the assistant's custom instructions or system prompt."},
+          {t:"Attach the files in the references folder as knowledge or project files, so the assistant can open the ones a case needs."},
+          {t:"Then describe the case as usual."}],
+      ar:[{t:"«تركة» مبنية لـ Claude، لذلك لا تحمّل المساعدات الأخرى الملف مباشرة."},
+          {t:"فُكّ ضغط الملف والصق محتوى SKILL.md في التعليمات المخصصة أو موجّه النظام."},
+          {t:"أرفق ملفات مجلد references كملفات معرفة أو ملفات مشروع، ليفتح المساعد ما تحتاجه المسألة."},
+          {t:"ثم اكتب المسألة كالمعتاد."}]},
+    note:{en:"TARIKAH has been built and checked with Claude. Results in other tools are not tested.",
+          ar:"بُنيت «تركة» وجُرّبت مع Claude. لم تُختبر النتائج في الأدوات الأخرى."}}
+};
+
+const PROMPTS = {
+  en:[
+    {t:"The deceased left a wife, a daughter, a mother and a father. Show the base and each share.", dir:"ltr"},
+    {t:"A woman died leaving a husband, a full sister, a mother and a grandfather. What does each get?", dir:"ltr"},
+    {t:"Solve it again according to the Hanbali method.", dir:"ltr"},
+    {t:"Why was the paternal uncle excluded?", dir:"ltr"}],
+  ar:[
+    {t:"مات رجل عن زوجة وبنت وأم وأب. احسب أصل المسألة ونصيب كل وارث.", dir:"rtl"},
+    {t:"توفيت امرأة عن زوج وأم وأب. ما نصيب كل واحد منهم؟", dir:"rtl"},
+    {t:"أعد حل المسألة على مذهب الحنابلة.", dir:"rtl"},
+    {t:"لماذا حُجب العم؟", dir:"rtl"}]
+};
+
+const FAQ = [
+  {q:{en:"Is this a fatwa?",ar:"هل هذه فتوى؟"},
+   a:{en:"No. It is a calculation aid that follows a classical text. For a real estate, have the result confirmed by a qualified scholar or the court that handles it.",ar:"لا. هي أداة حساب تتبع نصًا فقهيًا معتمدًا. وفي تركة حقيقية ينبغي عرض النتيجة على عالم مؤهل أو المحكمة المختصة."}},
+  {q:{en:"Which school of thought does it follow?",ar:"على أي مذهب تسير؟"},
+   a:{en:"By default it gives the position followed in Sharh al-Rahbiyyah, and names the dispute in one line when scholars differ. If you name a school, it applies that school throughout.",ar:"تعرض افتراضيًا القول الذي يسير عليه شرح الرحبية، وتذكر الخلاف في سطر حيث اختلف العلماء. وإن سمّيتَ مذهبًا التزمت به في المسألة كلها."}},
+  {q:{en:"Does it use the internet?",ar:"هل تستخدم الإنترنت؟"},
+   a:{en:"No. It works from the files inside the skill. It only looks things up on the web if you explicitly ask it to.",ar:"لا. تعمل من الملفات الموجودة داخل المهارة، ولا تبحث في الإنترنت إلا إذا طلبتَ ذلك صراحة."}},
+  {q:{en:"What if my case is not covered?",ar:"ماذا لو لم تكن مسألتي مغطاة؟"},
+   a:{en:"It tells you the question is outside what it can derive from its sources, and stops there. It does not invent an answer.",ar:"تخبرك أن السؤال خارج ما تستخرجه من مصادرها وتتوقف، ولا تختلق جوابًا."}},
+  {q:{en:"Which languages can I use?",ar:"بأي لغة أكتب؟"},
+   a:{en:"Arabic or English. The answer comes back in the language you wrote in, with the classical technical terms kept in Arabic.",ar:"بالعربية أو الإنجليزية. يأتي الجواب بلغة سؤالك مع إبقاء المصطلحات الفقهية بالعربية."}},
+  {q:{en:"Can it be wrong?",ar:"هل قد تخطئ؟"},
+   a:{en:"Yes. Check the line that confirms the shares add up to the base, and check that the named rule fits your case. Inheritance law has many look-alike situations.",ar:"نعم. تأكد من سطر التحقق الذي يبيّن أن مجموع الأسهم يساوي الأصل، ومن أن القاعدة المذكورة تناسب مسألتك، فمسائل المواريث كثيرة التشابه."}}
+];
+
+const T = {
+  en:{
+    nav1:"What it solves", nav2:"How to use", nav3:"Download", nav4:"FAQ", nav5:"Sources",
+    eyebrow:"A skill for Claude · Islamic inheritance law (Fara'id)",
+    h1:"Inheritance shares, solved the way a teacher shows the steps.",
+    lead:"TARIKAH reads a list of heirs and works out the base of the problem (asl al-mas'ala) and each heir's exact share. It follows Sharh al-Rahbiyyah, names the rule behind every result, and checks that the shares add up.",
+    ctaUse:"How to use it",
+    tryCase:"Try a case", baseLabel:"Base ",
+    whatH:"What it solves", whatSub:"From a plain husband-and-children case to the named exceptions that trip up even careful students.",
+    trustH:"How it answers",
+    srcH:"Sources", srcSub:"TARIKAH works from these texts. It does not use the internet unless you ask.", openPdf:"Open the PDF",
+    useH:"Use it with an AI", useSub:"Add TARIKAH once, then ask in plain language, in Arabic or English.",
+    promptsH:"Things you can ask", copy:"Copy", copied:"Copied",
+    dlH:"Download", dlSub:"Every version, newest first. Each file is a .skill package you can upload or unzip.",
+    oneAtATime:"Install one version at a time. Remove the old one before adding a new one.",
+    faqH:"Questions",
+    foot1:"TARIKAH is the Arabic word for the estate a person leaves behind. This tool is an aid to calculation. It is not a legal ruling or a fatwa.",
+    foot2:"Built with Claude.",
+    foot3:'Contact the developer: <a href="mailto:abderrahmane.djouadj@gmail.com">abderrahmane.djouadj@gmail.com</a> · <a href="https://www.linkedin.com/in/djouadj-abderrahmane/">LinkedIn</a>',
+    latest:"Latest", older:"Older", downloadV:"Download v",
+    size:"Size", released:"Released", whatsNew:"What changed", zipHint:"Saves as .zip with the same contents. Upload it as it is.",
+    superseded:"Replaced by a newer version",
+    heroMeta:(v,d)=>"Version "+v+" · "+d+" · free",
+    barLabel:(n,a)=>n+": base "+a
+  },
+  ar:{
+    nav1:"ماذا تحل", nav2:"طريقة الاستخدام", nav3:"التنزيل", nav4:"أسئلة شائعة", nav5:"المصادر",
+    eyebrow:"مهارة لـ Claude · علم الفرائض",
+    h1:"قسمة المواريث، بخطواتٍ واضحة كما يشرحها المعلّم.",
+    lead:"تقرأ «تركة» قائمة الورثة وتستخرج أصل المسألة ونصيب كل وارث بدقة. تتبع شرح الرحبية، وتذكر القاعدة وراء كل نتيجة، وتتحقق من أن مجموع الأسهم يساوي الأصل.",
+    ctaUse:"طريقة الاستخدام",
+    tryCase:"جرّب مسألة", baseLabel:"أصل المسألة ",
+    whatH:"ماذا تحل", whatSub:"من مسألة بسيطة فيها زوج وأولاد إلى المسائل المسمّاة التي يخطئ فيها حتى المجتهدون من الطلبة.",
+    trustH:"كيف تجيب",
+    srcH:"المصادر", srcSub:"تعمل «تركة» من هذه النصوص، ولا تستخدم الإنترنت إلا إذا طلبتَ.", openPdf:"فتح ملف PDF",
+    useH:"استخدمها مع الذكاء الاصطناعي", useSub:"أضف «تركة» مرة واحدة، ثم اسأل بلغتك الطبيعية، بالعربية أو الإنجليزية.",
+    promptsH:"أمثلة على ما يمكنك أن تسأل", copy:"نسخ", copied:"تم النسخ",
+    dlH:"التنزيل", dlSub:"كل الإصدارات من الأحدث إلى الأقدم. كل ملف حزمة skill يمكنك رفعها أو فكّ ضغطها.",
+    oneAtATime:"ثبّت إصدارًا واحدًا في كل مرة، واحذف القديم قبل إضافة الجديد.",
+    faqH:"أسئلة شائعة",
+    foot1:"«تركة» هي ما يتركه الميت من مال. هذه الأداة عون على الحساب، وليست حكمًا قضائيًا ولا فتوى.",
+    foot2:"بُنيت بمساعدة Claude.",
+    foot3:'للتواصل مع المطوّر: <a href="mailto:abderrahmane.djouadj@gmail.com" dir="ltr">abderrahmane.djouadj@gmail.com</a> · <a href="https://www.linkedin.com/in/djouadj-abderrahmane/">لينكدإن</a>',
+    latest:"الأحدث", older:"أقدم", downloadV:"تنزيل الإصدار ",
+    size:"الحجم", released:"تاريخ الإصدار", whatsNew:"ما الذي تغيّر", zipHint:"يُحفظ بصيغة zip والمحتوى نفسه. ارفعه كما هو.",
+    superseded:"حلّ محلّه إصدار أحدث",
+    heroMeta:(v,d)=>"الإصدار "+v+" · "+d+" · مجاني",
+    barLabel:(n,a)=>n+"، الأصل "+a
+  }
+};
+
+/* real screenshots of the same example given to Claude, one per language */
+const SHOTS = {
+  en:{ src:"shots/example-en.png", w:751, h:747,
+       alt:"Screenshot of Claude answering in English, using TARIKAH: wife 1/8 (3 of 24), daughter 1/2 (12), mother 1/6 (4), father 5/24 (5), base 24, shares add up to 24.",
+       cap:"A real answer from TARIKAH in Claude. Click to enlarge." },
+  ar:{ src:"shots/example-ar.png", w:751, h:621,
+       alt:"لقطة شاشة لإجابة Claude بالعربية باستخدام «تركة»: الزوجة الثمن (3 من 24)، البنت النصف (12)، الأم السدس (4)، الأب 5/24 (5)، أصل المسألة 24، ومجموع الأسهم 24.",
+       cap:"إجابة حقيقية من «تركة» داخل Claude. انقر للتكبير." }
+};
+
+/* ============ app ============ */
+let lang="en", caseIdx=0, tabKey="claude", dl=null;
+const $=s=>document.querySelector(s);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const t=k=>T[lang][k];
+const vnum=v=>v.split(".").map(Number);
+const sorted=()=>VERSIONS.slice().sort((a,b)=>{const x=vnum(a.v),y=vnum(b.v);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0});
+
+function fmtDate(s){
+  const p=s.split("-").map(Number), loc=lang==="ar"?"ar-u-nu-latn":"en-GB";
+  const d=new Date(Date.UTC(p[0],p[1]-1,p[2]||1));
+  const o=p.length>2?{year:"numeric",month:"long",day:"numeric"}:{year:"numeric",month:"long"};
+  return new Intl.DateTimeFormat(loc,{...o,timeZone:"UTC"}).format(d);
+}
+const fmtSize=b=>(b/1024).toFixed(1)+" KB";
+const fileName=v=>v.file.split("/").pop();
+
+function copyText(text,btn){
+  const done=()=>{btn.textContent=t("copied");setTimeout(()=>{btn.textContent=t("copy")},1400)};
+  const fallback=()=>{const ta=el("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}ta.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback)}else fallback();
+}
+function copyBtn(text){const b=el("button","copy",t("copy"));b.type="button";b.addEventListener("click",()=>copyText(text,b));return b}
+
+function renderCase(animate){
+  const c=CASES[caseIdx];
+  $("#asl").textContent=c.asl;
+  const bar=$("#bar"); bar.textContent="";
+  bar.setAttribute("aria-label",t("barLabel")(c.name[lang],c.asl));
+  const segs=c.heirs.map((h,i)=>{const s=el("div","seg",String(h.s));s.style.background="var(--c"+(i+1)+")";s.style.color="var(--on"+(i+1)+")";s.style.flexGrow=animate?"0":String(h.s);bar.appendChild(s);return s});
+  if(animate){requestAnimationFrame(()=>requestAnimationFrame(()=>segs.forEach((s,i)=>{s.style.flexGrow=String(c.heirs[i].s)})))}
+  const lg=$("#legend"); lg.textContent="";
+  c.heirs.forEach((h,i)=>{
+    const li=el("li");const d=el("span","dot");d.style.background="var(--c"+(i+1)+")";
+    const w=el("span","who",h.n[lang]);const why=el("span","why",h.why[lang]);w.appendChild(why);
+    const v=el("span","val ltr",h.s+" / "+c.asl);
+    li.append(d,w,v);lg.appendChild(li);
+  });
+  $("#note").textContent=c.note[lang];
+  document.querySelectorAll("#chips .chip").forEach((b,i)=>b.setAttribute("aria-selected",String(i===caseIdx)));
+}
+function renderChips(){
+  const w=$("#chips");w.textContent="";
+  CASES.forEach((c,i)=>{const b=el("button","chip",c.name[lang]);b.type="button";b.setAttribute("role","tab");b.addEventListener("click",()=>{caseIdx=i;renderCase(true)});w.appendChild(b)});
+}
+function renderFeatures(){
+  const g=$("#features");g.textContent="";
+  FEATURES.forEach(f=>{const a=el("div","feat");a.appendChild(el("h3",null,f.t[lang]));a.appendChild(el("span","term",f.term[lang]));a.appendChild(el("p",null,f.d[lang]));g.appendChild(a)});
+  const tg=$("#trustGrid");tg.textContent="";
+  TRUST.forEach(x=>{const a=el("div");a.appendChild(el("h3",null,x.t[lang]));a.appendChild(el("p",null,x.d[lang]));tg.appendChild(a)});
+}
+function renderSources(){
+  const w=$("#srcs");w.textContent="";
+  SOURCES.forEach(s=>{
+    const c=el("div","src"+(s.soon?" soon":""));
+    c.appendChild(el("h3",null,s.t[lang]));c.appendChild(el("p",null,s.d[lang]));
+    if(s.url){const a=el("a","go",t("openPdf")+" ↗");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";c.appendChild(a)}
+    w.appendChild(c);
+  });
+}
+function renderUse(){
+  const tabs=$("#tabs");tabs.textContent="";
+  Object.keys(USE).forEach(k=>{const b=el("button","tab",USE[k].tab[lang]);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(k===tabKey));
+    b.addEventListener("click",()=>{tabKey=k;renderUse()});
+    b.addEventListener("keydown",e=>{const ks=Object.keys(USE);let i=ks.indexOf(tabKey);if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const dir=(e.key==="ArrowRight")===(lang==="en")?1:-1;tabKey=ks[(i+dir+ks.length)%ks.length];renderUse();document.querySelector('#tabs [aria-selected="true"]').focus()}});
+    tabs.appendChild(b)});
+  const p=$("#panel");p.textContent="";
+  const u=USE[tabKey];const ol=el("ol","steps");
+  const latest=sorted()[0];
+  u.steps[lang].forEach(s=>{const li=el("li");const d=el("div");d.appendChild(el("span",null,s.t));
+    if(s.cmd){const c=s.cmd.replace("tarikah-v2.0.skill",fileName(latest));const box=el("div","cmd");box.appendChild(el("code",null,c));box.appendChild(copyBtn(c));d.appendChild(box)}
+    li.appendChild(d);ol.appendChild(li)});
+  p.appendChild(ol);p.appendChild(el("p","callout",u.note[lang]));
+  const pr=$("#prompts");pr.textContent="";
+  PROMPTS[lang].forEach(x=>{const r=el("div","prompt");const s=el("span",null,x.t);s.dir=x.dir;r.appendChild(s);r.appendChild(copyBtn(x.t));pr.appendChild(r)});
+  const sh=SHOTS[lang];
+  $("#shotImg").src=sh.src;$("#shotImg").alt=sh.alt;$("#shotImg").width=sh.w;$("#shotImg").height=sh.h;
+  $("#shotLink").href=sh.src;$("#shotCap").textContent=sh.cap;
+}
+function renderVersions(){
+  const box=$("#versions");box.textContent="";
+  sorted().forEach((v,i)=>{
+    const isLatest=i===0;
+    const c=el("article","ver"+(isLatest?" latest":""));
+    const left=el("div");
+    const h=el("h3");h.appendChild(el("span",null,v.name[lang]));h.appendChild(el("span","vn ltr","v"+v.v));
+    h.appendChild(el("span","badge"+(isLatest?"":" old"),isLatest?t("latest"):t("older")));
+    left.appendChild(h);
+    const f=el("div","facts");[t("released")+": "+fmtDate(v.date),t("size")+": "+fmtSize(v.size)].forEach(x=>f.appendChild(el("span",null,x)));
+    if(v.superseded)f.appendChild(el("span",null,t("superseded")));
+    left.appendChild(f);
+    const lbl=el("p","label",t("whatsNew"));lbl.style.marginTop="16px";left.appendChild(lbl);
+    const ul=el("ul");v.changes[lang].forEach(x=>ul.appendChild(el("li",null,x)));
+    left.appendChild(ul);
+    const right=el("div","dlcol");
+    const a=el("a","btn"+(isLatest?"":" ghost"));a.href=v.file;a.setAttribute("download",fileName(v));a.textContent=t("downloadV")+v.v;
+    a.addEventListener("click",e=>onDownload(e,v,right));
+    right.appendChild(a);
+    c.append(left,right);box.appendChild(c);
+  });
+  const l=sorted()[0];
+  $("#heroDl").textContent=t("downloadV")+l.v;
+  $("#heroMeta").textContent=t("heroMeta")(l.v,fmtDate(l.date));
+}
+async function onDownload(e,v,col){
+  if(!dl)return;
+  e.preventDefault();
+  try{
+    const r=await fetch(v.file);const buf=await r.arrayBuffer();
+    await dl.save({filename:fileName(v).replace(/\.skill$/,".zip"),data:buf});
+    if(!col.querySelector(".hint"))col.appendChild(el("p","hint",t("zipHint")));
+  }catch(err){}
+}
+function renderFaq(){
+  const w=$("#faqList");w.textContent="";
+  FAQ.forEach(x=>{const d=el("details");d.appendChild(el("summary",null,x.q[lang]));d.appendChild(el("p",null,x.a[lang]));w.appendChild(d)});
+}
+function render(){
+  const r=document.documentElement;r.lang=lang;r.dir=lang==="ar"?"rtl":"ltr";
+document.querySelectorAll("[data-i18n]").forEach(n=>{
+  if(n.dataset.i18n==="foot3") n.innerHTML=t("foot3");
+  else n.textContent=t(n.dataset.i18n);
+});
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+  renderChips();renderCase(false);renderFeatures();renderSources();renderUse();renderVersions();renderFaq();
+}
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;store.set("tarikah-lang",lang);render()}));
+const saved=store.get("tarikah-lang");
+lang=saved==="ar"||saved==="en"?saved:((navigator.language||"").toLowerCase().startsWith("ar")?"ar":"en");
+render();
+(async()=>{try{dl=(await window.claude?.use?.("downloads"))||null}catch(e){dl=null}})();
+</script>
+</body></html>
